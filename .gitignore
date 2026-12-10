@@ -19,6 +19,10 @@ database/
 *.sql.gz
 *.log
 *.err
+__pycache__/
+*.py[cod]
+*.broken-*
+*.pre-*
 
 # Gateway tiene su propio node_modules (no versionar)
 gateway/node_modules/
