@@ -1,0 +1,40 @@
+{
+  "watch": [
+    "src",
+    "server.js"
+  ],
+  "ignore": [
+    "database/",
+    "backups/",
+    "exports/",
+    "logs/",
+    "public/css/",
+    "public/js/",
+    "public/tests/",
+    "node_modules/",
+    "*.log",
+    "*.db",
+    "*.db-journal",
+    "*.db-wal",
+    "*.db-shm",
+    ".cerebro-boot-tracker.json",
+    ".env",
+    ".env.local"
+  ],
+  "ext": "js,mjs,cjs,json",
+  "delay": 1500,
+  "verbose": false,
+  "signal": "SIGUSR2",
+  "execMap": {
+    "js": "node --expose-gc"
+  },
+  "env": {
+    "NODE_ENV": "development",
+    "VERBOSE_LOGS": "true"
+  },
+  "events": {
+    "restart": "echo '🔄 [nodemon] Reiniciando por cambio en src/...'",
+    "crash": "echo '💥 [nodemon] Proceso crasheó, esperando cambios...'",
+    "exit": "echo '🛑 [nodemon] Proceso terminó'"
+  }
+}

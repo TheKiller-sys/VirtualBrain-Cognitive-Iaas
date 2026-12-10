@@ -1,0 +1,24 @@
+database/cerebro.db
+exports/training/
+*.bak*
+database/*.db
+logs/
+backups/
+ollama-models/
+
+# Local secrets, dependencies, and generated state
+.env
+.env.*
+!.env.example
+node_modules/
+.aether/
+exports/
+database/
+*.db
+*.sqlite*
+*.sql.gz
+*.log
+*.err
+
+# Gateway tiene su propio node_modules (no versionar)
+gateway/node_modules/

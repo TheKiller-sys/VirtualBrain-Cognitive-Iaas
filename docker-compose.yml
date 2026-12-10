@@ -1,0 +1,106 @@
+services:
+  cerebro:
+    mem_limit: 6g
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cerebro-digital:7.4
+    container_name: cerebro-digital
+    restart: unless-stopped
+    expose:
+      - "3000"
+    ports:
+      - "3000:3000"
+    environment:
+      - CHAT_MAX_MESSAGE_LENGTH=${CHAT_MAX_MESSAGE_LENGTH:-120000}
+      - CHAT_MAX_RESPONSE_CHARS=${CHAT_MAX_RESPONSE_CHARS:-120000}
+      - CHAT_MAX_RESPONSE_TOKENS=${CHAT_MAX_RESPONSE_TOKENS:-16000}
+      - NODE_ENV=production
+      - LOG_LEVEL=error
+      - NARRATIVE_LLM=${NARRATIVE_LLM:-true}
+      - NARRATIVE_REFRESH_MS=${NARRATIVE_REFRESH_MS:-60000}
+      - LLM_NARRATIVE_MODEL=${LLM_NARRATIVE_MODEL:-openai/gpt-oss-20b}
+      - PORT=3000
+      - TRAINING_MIRROR_TO_DB=false
+      - DATABASE_PATH=/app/database/cerebro.db
+      - BOOT_TRACKER_FILE=/app/.cerebro-boot-tracker.json
+      - NODE_OPTIONS=--max-old-space-size=3072 --expose-gc --max-semi-space-size=64
+      - NEURAL_SCALE=small
+      - NEURAL_BASE_NEURONS=30000
+      - WATCHDOG_HEAP_GROWTH_MB=50
+      - WATCHDOG_STUCK_THRESHOLD_MS=30000
+      - CRASH_DETECTION_WINDOW_MS=30000
+      - WATCHDOG_HEAP_ABSOLUTE_THRESHOLD_MB=2700
+      - LLM_TIMEOUT_MS=30000
+      - THOUGHT_LLM_TIMEOUT_MS=10000
+      - THOUGHT_MAX_CHARS=260
+      - LLM_CREDIT_COOLDOWN_MS=60000
+      - COMPOSER_FALLBACK_WINDOW_MS=300000
+      - COMPOSER_FALLBACK_THRESHOLD=10
+      - ROTATION_COOLDOWN_MS=60000
+      - EVENTBUS_MAX_BY_TYPE=300
+      - STALE_TRACE_MS=60000
+      - ADMIN_TOKEN=${ADMIN_TOKEN:?ADMIN_TOKEN obligatorio}
+      - PEER_TOKEN=${PEER_TOKEN:-}
+      - CORS_ORIGIN=${CORS_ORIGIN:-https://www.vblina.com.co}
+      - LLM_MODEL=${LLM_MODEL:-openai/gpt-oss-20b}
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_API_KEYS=${LLM_API_KEYS:-}
+      - LLM_PROVIDERS=${LLM_PROVIDERS:-}
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://api.groq.com/openai/v1}
+      - OLLAMA_ENDPOINTS=${OLLAMA_ENDPOINTS:-}
+      - OLLAMA_API_KEY=${OLLAMA_API_KEY:-}
+      - LLM_VISION_MODEL=${LLM_VISION_MODEL:-}
+      - INTERNAL_VOICE_ENABLED=${INTERNAL_VOICE_ENABLED:-true}
+      - INTERNAL_VOICE_MAX_PER_HOUR=${INTERNAL_VOICE_MAX_PER_HOUR:-8}
+      - INTERNAL_VOICE_MAX_PER_DAY=${INTERNAL_VOICE_MAX_PER_DAY:-60}
+      - SERPER_API_KEY=${SERPER_API_KEY:-}
+      - NEWSAPI_API_KEY=${NEWSAPI_API_KEY:-}
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY:-}
+      - OPENWEATHER_UNITS=${OPENWEATHER_UNITS:-metric}
+      - OPENWEATHER_LANG=${OPENWEATHER_LANG:-es}
+      - NOTION_API_KEY=${NOTION_API_KEY:-}
+      - NOTION_DEFAULT_DATABASE_ID=${NOTION_DATABASE_ID:-}
+      - MAPBOX_API_KEY=${MAPBOX_API_KEY:-}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_REFRESH_TOKEN=${GOOGLE_REFRESH_TOKEN:-}
+      - GOOGLE_CALENDAR_ID=${GOOGLE_CALENDAR_ID:-primary}
+    volumes:
+      - /srv/cerebro/src:/app/src
+      - /srv/cerebro/server.js:/app/server.js
+      - /srv/cerebro/package.json:/app/package.json
+      - /srv/cerebro/package-lock.json:/app/package-lock.json
+      - /srv/cerebro/database:/app/database
+      # - /srv/cerebro/backups:/app/backups
+      - /srv/cerebro/exports:/app/exports
+      - /srv/cerebro/logs:/app/logs
+      - /srv/cerebro/public:/app/public
+      # - /srv/cerebro/.cerebro-boot-tracker.json:/app/.cerebro-boot-tracker.json
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+        reservations:
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/ping"]
+      interval: 30s
+      timeout: 60s
+      retries: 5
+      start_period: 300s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    networks:
+      lina-brain-net:
+        aliases:
+          - brain
+
+networks:
+  lina-brain-net:
+    external: true

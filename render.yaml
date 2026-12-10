@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: cerebro-digital
+    env: docker
+    # [FIX OOM] Plan con más RAM.
+    plan: standard
+    disk:
+      name: cerebro-data
+      mountPath: /app/database
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_PATH
+        value: /app/database/cerebro.db
+      # [FIX OOM P0] Heap más bajo + GC expuesto + semi-space ampliado.
+      # --max-semi-space-size=64 es CRÍTICO para reducir las promociones
+      # prematuras de young a old gen.
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=2048 --expose-gc --max-semi-space-size=64 --optimize-for-size
+      # [FIX OOM P0] CRÍTICO: reducir el sustrato neural.
+      - key: NEURAL_SCALE
+        value: micro
+      # [FIX OOM P0] Base de neuronas reducida.
+      - key: NEURAL_BASE_NEURONS
+        value: "8000"
+      # [FIX] Watchdogs sensibles.
+      - key: WATCHDOG_HEAP_GROWTH_MB
+        value: "50"
+      - key: WATCHDOG_STUCK_THRESHOLD_MS
+        value: "30000"
+      # [FIX OOM P0] Umbral absoluto de heap para forzar GC.
+      - key: WATCHDOG_HEAP_ABSOLUTE_THRESHOLD_MB
+        value: "800"
+      # [FIX] Timeouts del LLM.
+      - key: LLM_TIMEOUT_MS
+        value: "30000"
+      - key: THOUGHT_LLM_TIMEOUT_MS
+        value: "10000"
+      - key: THOUGHT_MAX_CHARS
+        value: "260"
+      # [FIX] Poda del EventBus.
+      - key: EVENTBUS_MAX_BY_TYPE
+        value: "300"
+      # [FIX OOM] Límite duro de trazas de razonamiento colgadas.
+      - key: STALE_TRACE_MS
+        value: "60000"
+      # Añade aquí otras variables como ADMIN_TOKEN, etc.

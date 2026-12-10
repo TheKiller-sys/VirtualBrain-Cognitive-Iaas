@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cerebro Digital — Vista Completa</title>
+<link rel="stylesheet" href="/css/cerebro.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     TOPBAR
+     ============================================================ -->
+<div class="topbar">
+    <div class="brand">
+        <div class="brand-logo"></div>
+        <div>
+            <h1>Cerebro Digital</h1>
+            <small>Vista completa · Tiempo real</small>
+        </div>
+    </div>
+
+    <div class="top-stats">
+        <div class="pill">
+            <span class="dot" id="status-dot"></span>
+            <span class="lbl">Estado</span>
+            <span class="val" id="status-text">—</span>
+        </div>
+        <div class="pill">
+            <span class="lbl">Consciencia</span>
+            <span class="val" id="stat-cons">—</span>
+        </div>
+        <div class="pill">
+            <span class="lbl">Estabilidad</span>
+            <span class="val" id="stat-stab">—</span>
+        </div>
+        <div class="pill">
+            <span class="lbl">Ciclos</span>
+            <span class="val" id="stat-cycles">—</span>
+        </div>
+        <div class="pill">
+            <span class="lbl">SimTime</span>
+            <span class="val" id="stat-simtime">—</span>
+        </div>
+        <div class="pill">
+            <span class="dot" id="sse-dot" style="background: #6b7699;"></span>
+            <span class="lbl">Stream</span>
+            <span class="val" id="sse-status">conectando</span>
+        </div>
+        <div class="pill">
+            <span class="lbl">Datos</span>
+            <span class="val" id="staleness-indicator">—</span>
+        </div>
+        <div class="pill" title="Sesión activa del chat">
+            <span class="lbl">Sesión</span>
+            <span class="val" id="session-indicator">sin sesión</span>
+        </div>
+        <div class="pill" title="Uptime y arranques">
+            <span class="lbl">Uptime</span>
+            <span class="val" id="life-indicator">—</span>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="refresh-dot" id="refresh-dot" title="Estado de refresco"></div>
+        <button class="btn" id="btn-refresh" title="Refrescar ahora">🔄 Refrescar</button>
+        <button class="btn active" id="btn-auto" title="Auto-refresco">⏸️ Auto</button>
+        <select class="btn" id="refresh-interval" style="padding-right:4px;">
+            <option value="2000">2s</option>
+            <option value="5000" selected>5s</option>
+            <option value="10000">10s</option>
+            <option value="30000">30s</option>
+        </select>
+    </div>
+</div>
+
+<!-- ============================================================
+     TABS
+     ============================================================ -->
+<div class="tabs" id="tabs">
+    <div class="tab active" data-tab="resumen">📊 Resumen</div>
+    <div class="tab" data-tab="vida">🫀 Vida</div>
+    <div class="tab" data-tab="bioquimica">🧪 Bioquímica</div>
+    <div class="tab" data-tab="emociones">💗 Emociones</div>
+    <div class="tab" data-tab="cognitivo">🧠 Cognitivo</div>
+    <div class="tab" data-tab="memoria">💾 Memoria</div>
+    <div class="tab" data-tab="personalidad">🎭 Personalidad</div>
+    <div class="tab" data-tab="motivacion">🎯 Motivación</div>
+    <div class="tab" data-tab="sueno">😴 Sueño</div>
+    <div class="tab" data-tab="motor">🦾 Motor</div>
+    <div class="tab" data-tab="yo">🪞 El Yo</div>
+    <div class="tab" data-tab="aprendizaje">🌱 Aprendizaje</div>
+    <div class="tab" data-tab="redes">🔬 Redes</div>
+    <div class="tab" data-tab="conversacion">💬 Conversación</div>
+    <div class="tab" data-tab="selfcore">🎯 SelfCore</div>
+    <div class="tab" data-tab="iniciativa">🎭 Iniciativa</div>
+    <div class="tab" data-tab="ubicacion">📍 Ubicación <span class="badge" id="loc-tab-badge">—</span></div>
+    <div class="tab" data-tab="stream">🌊 Stream <span class="badge" id="stream-count">0</span></div>
+    <div class="tab" data-tab="training">🎓 Training <span class="badge" id="training-tab-badge">0</span></div>
+    <div class="tab" data-tab="lenguaje">🧬 Lenguaje <span class="badge" id="lang-tab-badge">—</span></div>
+    <div class="tab" data-tab="tests">🧪 Tests</div>
+    <div class="tab" data-tab="scripts">🛠️ Scripts <span class="badge" id="scripts-running-badge">0</span></div>
+    <div class="tab" data-tab="admin">⚙️ Admin</div>
+</div>
+
+<!-- ============================================================
+     CONTENT
+     ============================================================ -->
+<div class="content">
+    <div class="error-banner" id="error-banner"></div>
+
+    <!-- ============================================================
+         RESUMEN
+         ============================================================ -->
+    <div class="panel-content active" id="panel-resumen">
+        <div class="grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">📈</span>Sistema <span class="count" id="resumen-updated">—</span></h3>
+                <div class="stat-box" id="resumen-stats"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📦</span>Módulos Activos <span class="count" id="mod-count">—</span></h3>
+                <div class="chips" id="modules-chips"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚡</span>Flush Metrics</h3>
+                <div class="kv" id="flush-kv"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🤖</span>LLM</h3>
+                <div class="kv" id="llm-kv"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">💾</span>Base de Datos</h3>
+                <div class="kv" id="db-kv"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🚨</span>Alertas Activas <span class="count" id="alerts-count">0</span></h3>
+                <div class="list" id="alerts-list"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📜</span>Eventos Recientes</h3>
+                <div class="list" id="events-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         VIDA
+         ============================================================ -->
+    <div class="panel-content" id="panel-vida">
+        <div class="grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">🫀</span>Estado de Vida
+                    <span class="count" id="life-risk-badge">—</span>
+                </h3>
+                <div class="stat-box" id="life-stats"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🚀</span>Arranque Actual</h3>
+                <div class="kv" id="life-boot"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📊</span>Historial</h3>
+                <div class="kv" id="life-history"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🩺</span>Salud del Proceso</h3>
+                <div class="kv" id="life-health"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🐕</span>Watchdog</h3>
+                <div class="kv" id="life-watchdog"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">🚨</span>Crashes Recientes
+                    <span class="count" id="life-crashes-count">0</span>
+                </h3>
+                <div class="list" id="life-crashes"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">❌</span>Errores Recientes
+                    <span class="count" id="life-errors-count">0</span>
+                </h3>
+                <div class="list" id="life-errors"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">🚀</span>Últimos Arranques</h3>
+                <div class="list" id="life-launches"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1; border-color: rgba(255,90,122,0.3);">
+                <h3><span class="icon">⚙️</span>Acciones de Estabilidad</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                    <button class="btn" id="life-force-gc">♻️ Forzar GC</button>
+                    <button class="btn danger" id="life-reset-tracker">🗑️ Reset tracker</button>
+                    <button class="btn" id="life-refresh">🔄 Refrescar ahora</button>
+                </div>
+                <div id="life-action-status" style="font-size:12px;color:var(--muted);">—</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         BIOQUÍMICA
+         ============================================================ -->
+    <div class="panel-content" id="panel-bioquimica">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">🧪</span>Estado Bioquímico</h3>
+                <div class="kv" id="bio-state"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🧬</span>Neurotransmisores</h3>
+                <div class="kv" id="bio-nt"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">💊</span>Hormonas</h3>
+                <div class="kv" id="bio-horm"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🫀</span>Signos Vitales</h3>
+                <div class="kv" id="bio-vital"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         EMOCIONES
+         ============================================================ -->
+    <div class="panel-content" id="panel-emociones">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">💗</span>Emociones Activas</h3>
+                <div class="kv" id="emo-state"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🎨</span>Dimensiones</h3>
+                <div class="kv" id="emo-dims"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">✨</span>Emociones Emergentes</h3>
+                <div class="kv" id="emo-emergent"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🌀</span>Patrones Activos</h3>
+                <div class="list" id="emo-patterns"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚡</span>Descargas Bioquímicas</h3>
+                <div class="list" id="emo-discharges"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         COGNITIVO
+         ============================================================ -->
+    <div class="panel-content" id="panel-cognitivo">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">🧠</span>Estado Cognitivo</h3>
+                <div class="kv" id="cog-state"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚙️</span>Procesos Cognitivos</h3>
+                <div class="kv" id="cog-procs"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">💭</span>Pensamientos Recientes <span class="count" id="cog-thoughts-count">—</span></h3>
+                <div class="list" id="cog-thoughts"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🎯</span>Metas Activas <span class="count" id="cog-goals-count">—</span></h3>
+                <div class="list" id="cog-goals"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🔍</span>Decisiones Recientes</h3>
+                <div class="list" id="cog-decisions"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📋</span>Plan Actual</h3>
+                <div id="cog-plan"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">💡</span>Momentos de Insight</h3>
+                <div class="list" id="cog-insights"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🧩</span>Working Memory</h3>
+                <div id="cog-wm"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MEMORIA
+         ============================================================ -->
+    <div class="panel-content" id="panel-memoria">
+        <div class="grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">💾</span>Resumen de Memoria</h3>
+                <div class="stat-box" id="mem-stats"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📖</span>Memorias Recientes</h3>
+                <div class="list" id="mem-recent"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⭐</span>Memorias Más Fuertes</h3>
+                <div class="list" id="mem-strongest"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">🔎</span>Búsqueda de Memorias
+                    <span class="raw-toggle" id="mem-search-toggle">[JSON]</span>
+                </h3>
+                <div style="display:flex; gap:6px; margin-bottom:8px;">
+                    <input type="text" id="mem-search-input" placeholder="Buscar..."
+                        style="flex:1; background:rgba(10,14,26,0.8); border:1px solid var(--line); color:#eaf0ff; padding:6px 10px; border-radius:6px; font-size:12px; font-family:inherit; outline:none;">
+                    <button class="btn" id="mem-search-btn">🔍 Buscar</button>
+                </div>
+                <div class="list" id="mem-search-results"></div>
+                <div class="raw-json" id="mem-search-raw"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         PERSONALIDAD
+         ============================================================ -->
+    <div class="panel-content" id="panel-personalidad">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">🎭</span>Rasgos Big Five</h3>
+                <div class="kv" id="pers-traits"></div>
+                <div class="chips" id="pers-description" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🧬</span>Sub-rasgos</h3>
+                <div class="kv" id="pers-subtraits"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🌱</span>Desarrollo</h3>
+                <div class="kv" id="pers-dev"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🖋️</span>Huellas Emocionales <span class="count" id="pers-imprints-count">—</span></h3>
+                <div class="list" id="pers-imprints"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🏆</span>Hitos de Desarrollo</h3>
+                <div class="list" id="pers-milestones"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MOTIVACIÓN
+         ============================================================ -->
+    <div class="panel-content" id="panel-motivacion">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">🎯</span>Estado Motivacional</h3>
+                <div class="kv" id="mot-state"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚡</span>Drives</h3>
+                <div class="kv" id="mot-drives"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">😊</span>Satisfacciones</h3>
+                <div class="kv" id="mot-satisfaction"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">📋</span>Metas Activas <span class="count" id="mot-goals-count">—</span></h3>
+                <div class="list" id="mot-goals"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🏆</span>Logros Recientes</h3>
+                <div class="list" id="mot-achievements"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚙️</span>Pesos de Priorización</h3>
+                <div class="kv" id="mot-weights"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">🎛️</span>Control de Metas Emergentes</h3>
+                <div class="kv" id="mot-emergent-control"></div>
+                <div class="list" id="mot-emergent-rejections" style="margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         SUEÑO
+         ============================================================ -->
+    <div class="panel-content" id="panel-sueno">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">😴</span>Estado de Sueño</h3>
+                <div class="kv" id="sleep-state"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🛏️</span>Calidad</h3>
+                <div class="kv" id="sleep-quality"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🌙</span>Sueños Recientes</h3>
+                <div class="list" id="sleep-dreams"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">💭</span>Presión de Sueño</h3>
+                <div class="kv" id="sleep-pressure"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MOTOR
+         ============================================================ -->
+    <div class="panel-content" id="panel-motor">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">🦾</span>Estado Motor</h3>
+                <div class="kv" id="motor-state"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🎯</span>Habilidades <span class="count" id="motor-skills-count">—</span></h3>
+                <div class="list" id="motor-skills"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚡</span>Reflejos <span class="count" id="motor-reflexes-count">—</span></h3>
+                <div class="list" id="motor-reflexes"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🔗</span>Habilidades Compuestas</h3>
+                <div class="list" id="motor-composites"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🎬</span>Acción Actual</h3>
+                <div class="kv" id="motor-current"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         EL YO
+         ============================================================ -->
+    <div class="panel-content" id="panel-yo">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">🪞</span>Identidad Inferida</h3>
+                <div class="kv" id="yo-identity"></div>
+                <div class="list" id="yo-identity-stmts" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🎯</span>Stakes</h3>
+                <div class="kv" id="yo-stakes-summary"></div>
+                <div class="list" id="yo-stakes" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚖️</span>Valores Emergentes</h3>
+                <div class="kv" id="yo-values-summary"></div>
+                <div class="list" id="yo-values" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🛑</span>Negativas Activas</h3>
+                <div class="kv" id="yo-refusal-summary"></div>
+                <div class="list" id="yo-refusals" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">😔</span>Arrepentimientos</h3>
+                <div class="kv" id="yo-regret-summary"></div>
+                <div class="list" id="yo-regrets" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🫀</span>Cuerpo</h3>
+                <div class="kv" id="yo-body"></div>
+                <div class="chips" id="yo-body-sensations" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⏳</span>Tiempo Subjetivo</h3>
+                <div class="kv" id="yo-time"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">💰</span>Metabolismo</h3>
+                <div class="kv" id="yo-metabolism"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚖️</span>Presión de Coherencia</h3>
+                <div class="kv" id="yo-coherence"></div>
+                <div class="list" id="yo-contradictions" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🕯️</span>Sacrificios</h3>
+                <div class="kv" id="yo-sacrifice"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🌑</span>Finitud</h3>
+                <div class="kv" id="yo-finitude"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📖</span>Continuidad</h3>
+                <div class="kv" id="yo-continuity"></div>
+                <div class="list" id="yo-arcs" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🎈</span>Play & Ritual</h3>
+                <div class="kv" id="yo-play-ritual"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🪞</span>Auto-Opacidad</h3>
+                <div class="kv" id="yo-opacity"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">👥</span>El Otro</h3>
+                <div class="kv" id="yo-other"></div>
+                <div class="list" id="yo-agents" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🪞</span>Pares Reconocidos</h3>
+                <div class="kv" id="yo-peers"></div>
+                <div class="list" id="yo-peer-list" style="margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         APRENDIZAJE
+         ============================================================ -->
+    <div class="panel-content" id="panel-aprendizaje">
+        <div class="grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">🎓</span>Resumen de Aprendizaje</h3>
+                <div class="stat-box" id="learn-stats"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📖</span>Feed de Aprendizaje</h3>
+                <div class="list" id="learn-feed"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🧩</span>Operaciones Cognitivas Generadas</h3>
+                <div class="kv" id="learn-cogops-summary"></div>
+                <div class="list" id="learn-cogops" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🔗</span>Habilidades Compuestas</h3>
+                <div class="kv" id="learn-composites-summary"></div>
+                <div class="list" id="learn-composites" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚡</span>Reflejos Aprendidos</h3>
+                <div class="list" id="learn-reflexes"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🎯</span>Meta-Calibración</h3>
+                <div class="kv" id="learn-meta"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📊</span>Personalidad Evolución</h3>
+                <div class="list" id="learn-pers-evol"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         REDES NEURONALES
+         ============================================================ -->
+    <div class="panel-content" id="panel-redes">
+        <div class="grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">🔬</span>Estado del Sustrato Neuronal</h3>
+                <div class="kv" id="neural-state"></div>
+                <div class="empty" id="neural-empty" style="display:none;">
+                    Sustrato neuronal desactivado (NEURAL_SCALE=off)
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🧠</span>Actividad por Población</h3>
+                <div class="kv" id="neural-activity"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🌊</span>Oscilaciones</h3>
+                <div class="kv" id="neural-osc"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">📊</span>IA Interna — Knowledge Graph</h3>
+                <div class="kv" id="ia-kg"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">💭</span>Monólogo Interno Reciente</h3>
+                <div class="list" id="ia-monologue"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">📈</span>Value Function (Aprendizaje por Refuerzo)</h3>
+                <div class="kv" id="ia-value"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         CONVERSACIÓN
+         ============================================================ -->
+    <div class="panel-content" id="panel-conversacion">
+        <div class="grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">🆔</span>Sesión
+                    <span class="count" id="session-indicator-conv"
+                          style="font-family: ui-monospace, monospace;">—</span>
+                </h3>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <button class="btn primary" id="session-new-btn"
+                            title="Crea una sesión nueva (el historial anterior queda en el servidor)">
+                        ➕ Nueva sesión
+                    </button>
+                    <button class="btn" id="session-reload-btn"
+                            title="Recarga el historial de la sesión actual desde el servidor">
+                        🔄 Recargar historial
+                    </button>
+                    <span style="font-size:11px; color:var(--muted);">
+                        El ID de sesión se guarda en <code>localStorage</code> y se envía en cada mensaje como
+                        <code>X-Session-Id</code>.
+                    </span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">💬</span>Stats de Conversación</h3>
+                <div class="kv" id="conv-stats"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📋</span>Sesiones Recientes</h3>
+                <div class="list" id="conv-sessions"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">💬</span>Chat Rápido
+                    <span class="count" id="chat-vision-badge" style="display:none;">🖼️ visión</span>
+                    <span class="count" id="chat-location-badge" style="display:none;">🛰️ ubicación</span>
+                </h3>
+                <div class="chat-mini">
+                    <div class="messages" id="chat-messages"></div>
+
+                    <!-- Preview de imágenes adjuntas -->
+                    <div class="chat-images-preview" id="chat-images-preview"></div>
+
+                    <!-- Composer con botón de imagen -->
+                    <div class="composer">
+                        <input type="file" id="chat-images-input" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden />
+                        <button
+                            type="button"
+                            class="composer-icon-btn"
+                            id="chat-images-btn"
+                            title="Adjuntar imagen (también puedes pegar o arrastrar)"
+                            aria-label="Adjuntar imagen">
+                            📎
+                        </button>
+                        <input type="text" id="chat-input" placeholder="Escribe algo al cerebro..."
+                            maxlength="50000" />
+                        <button id="chat-send">Enviar</button>
+                    </div>
+                    <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">
+                        💡 Puedes <strong>pegar</strong> (Ctrl+V) o <strong>arrastrar</strong> imágenes al chat.
+                        Máx 8 imágenes · se redimensionan a ~1024px automáticamente.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         SELFCORE
+         ============================================================ -->
+    <div class="panel-content" id="panel-selfcore">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">🎯</span>SelfCore State</h3>
+                <div class="kv" id="sc-state"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📖</span>Narrativa Actual</h3>
+                <div class="kv" id="sc-narrative"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">💭</span>Narrativa Completa</h3>
+                <div id="sc-narrative-text" style="font-size: 12.5px; line-height: 1.7; color: #dbe6ff; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px; border: 1px solid var(--line);"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🎯</span>Decisiones Recientes</h3>
+                <div class="list" id="sc-decisions"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🔧</span>Auto-Modificaciones</h3>
+                <div class="list" id="sc-mods"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚙️</span>Tuning Adaptativo (Overrides)</h3>
+                <div class="list" id="sc-tuning"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         INICIATIVA
+         ============================================================ -->
+    <div class="panel-content" id="panel-iniciativa">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="icon">🎭</span>Estado de Iniciativa</h3>
+                <div class="kv" id="init-state"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🎯</span>Presiones</h3>
+                <div class="kv" id="init-pressures"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📊</span>Contadores</h3>
+                <div class="kv" id="init-counters"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">🗣️</span>Iniciativas Recientes</h3>
+                <div class="list" id="init-recent"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🔊</span>InternalVoice</h3>
+                <div class="kv" id="init-voice"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         UBICACIÓN
+         ============================================================ -->
+    <div class="panel-content" id="panel-ubicacion">
+        <div class="grid">
+
+            <div class="card" style="grid-column: 1 / -1; border-color: rgba(0,229,255,0.3);">
+                <h3>
+                    <span class="icon">📍</span>Consentimiento de Ubicación
+                    <span class="count" id="loc-consent-badge">—</span>
+                </h3>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6;">
+                    El cerebro puede saber dónde estás para ofrecerte información útil
+                    (clima local, noticias cercanas, lugares relacionados con lo que hablas).
+                    <strong>Requiere tu consentimiento explícito.</strong> Puedes revocarlo en
+                    cualquier momento y se borrará toda la ubicación guardada.
+                </div>
+                <div class="kv" id="loc-consent-state"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                    <button class="btn primary" id="loc-grant-btn">✅ Permitir ubicación</button>
+                    <button class="btn danger" id="loc-revoke-btn">❌ Revocar consentimiento</button>
+                    <button class="btn" id="loc-clear-btn">🗑️ Borrar ubicación</button>
+                    <button class="btn" id="loc-update-now">🔄 Actualizar ahora</button>
+                </div>
+                <div id="loc-action-status"
+                     style="font-size:11.5px;color:var(--muted);margin-top:10px;
+                            padding:8px 10px;background:rgba(0,0,0,0.2);
+                            border-radius:6px;border:1px solid var(--line);">
+                    —
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🗺️</span>Ubicación Actual</h3>
+                <div class="kv" id="loc-current"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🛰️</span>Seguimiento GPS</h3>
+                <div class="kv" id="loc-tracking-state"></div>
+                <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+                    <button class="btn primary" id="loc-start-tracking">▶️ Iniciar seguimiento</button>
+                    <button class="btn" id="loc-stop-tracking">⏸️ Detener</button>
+                </div>
+                <div style="font-size:10.5px;color:var(--muted);margin-top:8px;">
+                    El navegador pedirá permiso. Actualiza cada 5 min o cuando te muevas &gt;100m.
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📝</span>Resumen Contextual</h3>
+                <div id="loc-context"
+                     style="font-size:12.5px;color:#dbe6ff;padding:10px;
+                            background:rgba(0,0,0,0.2);border-radius:8px;
+                            border:1px solid var(--line);min-height:60px;">
+                    —
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">🌍</span>Curiosidad sobre el Mundo</h3>
+                <div class="stat-box" id="loc-curiosity-stats"></div>
+                <div class="kv" id="loc-curiosity-config" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">💡</span>Insights Recientes
+                    <span class="count" id="loc-insights-count">0</span>
+                </h3>
+                <div class="list" id="loc-insights-list">
+                    <div class="empty">Sin insights todavía. El cerebro los generará de forma autónoma cuando tenga ubicación.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         STREAM
+         ============================================================ -->
+    <div class="panel-content" id="panel-stream">
+        <div class="grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">🌊</span>Stream de Eventos en Vivo
+                    <span class="raw-toggle" id="stream-clear" style="cursor:pointer;">[limpiar]</span>
+                </h3>
+                <div class="stream-box" id="stream-box">
+                    <div class="empty">Esperando eventos...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         [TRAINING] Corpus de entrenamiento
+         ============================================================ -->
+    <div class="panel-content" id="panel-training">
+        <div class="grid">
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">🎓</span>Corpus de Entrenamiento
+                    <span class="count" id="training-updated">—</span>
+                </h3>
+                <div class="stat-box" id="training-stats"></div>
+                <div style="margin-top:12px;font-size:11.5px;color:var(--muted);">
+                    Cada interacción del chat (respuestas LLM y fallbacks del composer)
+                    y cada pensamiento del ThoughtPipeline se registran como un ejemplo
+                    listo para fine-tuning. Fichero: <code>exports/training/corpus.jsonl</code>.
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📊</span>Por tipo de ejemplo</h3>
+                <div class="kv" id="training-by-kind"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🔀</span>Por fuente</h3>
+                <div class="kv" id="training-by-source"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🎛️</span>Por modo de generación</h3>
+                <div class="kv" id="training-by-mode"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⭐</span>Calidad</h3>
+                <div class="kv" id="training-by-quality"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">🎨</span>StyleMiner — Perfil de estilo
+                    <span class="count" id="training-style-count">—</span>
+                </h3>
+                <div class="kv" id="training-style-stats"></div>
+                <div style="margin-top:10px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;">Aperturas más frecuentes</div>
+                <div class="chips" id="training-style-openings" style="margin-top:6px;"></div>
+                <div style="margin-top:12px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;">Cierres más frecuentes</div>
+                <div class="chips" id="training-style-closings" style="margin-top:6px;"></div>
+                <div style="margin-top:12px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;">Conectores más frecuentes</div>
+                <div class="chips" id="training-style-connectors" style="margin-top:6px;"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">📋</span>Ejemplos Recientes
+                    <span class="count" id="training-examples-count">—</span>
+                </h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+                    <select id="training-filter-kind" class="btn" style="padding:5px 10px;background:rgba(255,255,255,0.04);color:#b8c6e6;">
+                        <option value="">Todos los tipos</option>
+                        <option value="llm_response">LLM response</option>
+                        <option value="composer_response">Composer response</option>
+                        <option value="thought">Thought</option>
+                    </select>
+                    <select id="training-filter-limit" class="btn" style="padding:5px 10px;background:rgba(255,255,255,0.04);color:#b8c6e6;">
+                        <option value="20">20 ejemplos</option>
+                        <option value="50" selected>50 ejemplos</option>
+                        <option value="100">100 ejemplos</option>
+                        <option value="200">200 ejemplos</option>
+                    </select>
+                    <button class="btn" id="training-refresh">🔄 Refrescar</button>
+                    <button class="btn" id="training-flush">💾 Flush ahora</button>
+                </div>
+                <div class="list" id="training-examples">
+                    <div class="empty">Sin ejemplos todavía. Interactúa con el chat o activa el ThoughtPipeline para generar datos.</div>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1; border-color: rgba(160,107,255,0.3);">
+                <h3><span class="icon">💾</span>Exportar para Fine-tuning</h3>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6;">
+                    Descarga el <strong>JSONL crudo</strong> con todos los ejemplos tal cual se capturan, o genera un
+                    export en formato estándar (ChatML / Alpaca / ShareGPT) listo para consumir en tu pipeline.
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding:10px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.2);border-radius:8px;">
+                    <button class="btn primary" id="training-download-raw" style="padding:8px 14px;">
+                        ⬇️ Descargar JSONL crudo
+                    </button>
+                    <span style="font-size:11.5px;color:var(--muted);">
+                        Fuerza un flush y descarga <code>corpus.jsonl</code> completo.
+                    </span>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+                    <select id="training-export-format" class="btn" style="padding:6px 10px;background:rgba(255,255,255,0.04);color:#b8c6e6;">
+                        <option value="jsonl">JSONL (crudo)</option>
+                        <option value="chatml">ChatML (más común)</option>
+                        <option value="alpaca">Alpaca</option>
+                        <option value="sharegpt">ShareGPT</option>
+                    </select>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);">
+                        <input type="checkbox" id="training-export-onlygood">
+                        Solo ejemplos marcados como <em>good</em>
+                    </label>
+                    <input type="number" id="training-export-max" value="100000" min="1" max="500000"
+                        title="Máximo de ejemplos a exportar"
+                        style="width:110px;background:rgba(10,14,26,0.8);border:1px solid var(--line);color:#eaf0ff;padding:6px 10px;border-radius:7px;font-size:11.5px;font-family:inherit;">
+                    <button class="btn primary" id="training-export-btn">📤 Generar export</button>
+                </div>
+
+                <div id="training-export-status" style="font-size:11.5px;color:var(--muted);padding:10px 12px;background:rgba(0,0,0,0.25);border-radius:6px;border:1px solid var(--line);font-family:ui-monospace, monospace;word-break:break-all;">
+                    Listo.
+                </div>
+
+                <div id="training-export-link-wrapper" style="display:none;margin-top:10px;padding:10px 12px;background:rgba(77,255,184,0.06);border:1px solid rgba(77,255,184,0.3);border-radius:6px;">
+                    <div style="font-size:11.5px;color:var(--green);margin-bottom:6px;">✅ Export listo para descargar:</div>
+                    <a id="training-export-link" href="#" download
+                       style="color:var(--cyan);font-family:ui-monospace,monospace;font-size:11.5px;word-break:break-all;text-decoration:none;border-bottom:1px dotted var(--cyan);">
+                       —
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ============================================================
+         TESTS
+         ============================================================ -->
+    <div class="panel-content" id="panel-tests">
+        <div class="grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">🧪</span>Test Runner
+                    <span class="count" id="tests-summary">—</span>
+                </h3>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+                    <button class="btn primary" id="tests-run-all">
+                        ▶️ Ejecutar todos
+                    </button>
+                    <button class="btn" id="tests-run-critical">
+                        🚨 Solo críticos
+                    </button>
+                    <button class="btn" id="tests-run-fast">
+                        ⚡ Solo rápidos
+                    </button>
+                    <select class="btn" id="tests-filter-tag" style="padding-right:4px;">
+                        <option value="">Todas las tags</option>
+                        <option value="core">core</option>
+                        <option value="health">health</option>
+                        <option value="yo">yo</option>
+                        <option value="reasoning">reasoning</option>
+                        <option value="memory">memory</option>
+                        <option value="chat">chat</option>
+                        <option value="emergence">emergence</option>
+                    </select>
+                    <button class="btn" id="tests-clear-results">🗑️ Limpiar resultados</button>
+                    <button class="btn" id="tests-export">
+                        💾 Exportar JSON
+                    </button>
+                    <span id="tests-progress" style="color:var(--muted);font-size:12px;"></span>
+                </div>
+                <div class="stat-box" id="tests-stats"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">🎛️</span>Info de Suites</h3>
+                <div class="kv" id="tests-suites-info"></div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">📋</span>Resultados
+                    <span class="count" id="tests-results-count">0</span>
+                </h3>
+                <div class="list" id="tests-results">
+                    <div class="empty">Ejecuta los tests para ver resultados.</div>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">📈</span>Historial de Ejecuciones
+                    <span class="raw-toggle" id="tests-history-clear" style="cursor:pointer;">[limpiar]</span>
+                </h3>
+                <div class="list" id="tests-history">
+                    <div class="empty">Sin ejecuciones todavía.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         SCRIPTS
+         ============================================================ -->
+    <div class="panel-content" id="panel-scripts">
+        <div class="grid">
+            <div class="card" style="grid-column: 1 / 2;">
+                <h3>
+                    <span class="icon">🛠️</span>Scripts Disponibles
+                    <span class="count" id="scripts-count">—</span>
+                </h3>
+                <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+                    <button class="btn" id="scripts-refresh">🔄 Refrescar</button>
+                    <button class="btn" id="scripts-clear-history">🗑️ Limpiar historial</button>
+                </div>
+                <div class="list" id="scripts-list">
+                    <div class="empty">Cargando scripts...</div>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: 2 / 3;">
+                <h3>
+                    <span class="icon">📜</span>Ejecuciones Recientes
+                    <span class="count" id="scripts-jobs-count">0</span>
+                </h3>
+                <div class="list" id="scripts-jobs">
+                    <div class="empty">Sin ejecuciones todavía.</div>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">🖥️</span>
+                    <span id="scripts-output-title">Salida</span>
+                    <span class="count" id="scripts-output-status">—</span>
+                    <button class="btn" id="scripts-kill" style="margin-left:auto;display:none;border-color:rgba(255,90,122,0.4);color:var(--red);">🛑 Detener</button>
+                </h3>
+                <pre class="script-output" id="scripts-output">Selecciona un script de la izquierda para ver su salida aquí.</pre>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1; display:none;" id="scripts-args-card">
+                <h3><span class="icon">⚙️</span>Argumentos para <span id="scripts-args-name">—</span></h3>
+                <div id="scripts-args-form"></div>
+                <div style="display:flex;gap:8px;margin-top:12px;">
+                    <button class="btn primary" id="scripts-args-run">▶️ Ejecutar</button>
+                    <button class="btn" id="scripts-args-cancel">Cancelar</button>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">🚫</span>Scripts No Ejecutables desde el Dashboard</h3>
+                <div class="list" id="scripts-nonrunnable">
+                    <div class="empty">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         ADMIN
+         ============================================================ -->
+    <div class="panel-content" id="panel-admin">
+        <div class="grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3><span class="icon">🔑</span>Token de Administración</h3>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input type="password" id="admin-token-input" placeholder="X-Admin-Token"
+                        style="flex:1; background:rgba(10,14,26,0.8); border:1px solid var(--line); color:#eaf0ff; padding:8px; border-radius:8px; outline:none;">
+                    <button class="btn primary" id="admin-token-save">Guardar</button>
+                    <span id="admin-token-status" style="color:var(--muted);font-size:12px;">—</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🧬</span>Mutaciones arquitectónicas <span class="count" id="mut-count">0</span></h3>
+                <div id="mutations"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🕯️</span>Sacrificios propuestos <span class="count" id="sac-count">0</span></h3>
+                <div id="sacrifices"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">🚪</span>Puertas cerradas</h3>
+                <div id="doors"></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">💾</span>Snapshot</h3>
+                <div style="display:flex;gap:8px;margin-bottom:12px;">
+                    <button class="btn primary" id="snapshot-save">Guardar snapshot</button>
+                    <button class="btn" id="snapshot-restore">Restaurar</button>
+                </div>
+                <div id="snapshot-status" style="font-size:12px;color:var(--muted);">—</div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">⚡</span>Presupuesto</h3>
+                <div style="display:flex;gap:8px;">
+                    <input id="budget-amount" type="number" value="20"
+                        style="flex:1;background:rgba(10,14,26,0.8);border:1px solid var(--line);color:#eaf0ff;padding:8px;border-radius:8px; outline:none;">
+                    <button class="btn primary" id="budget-add">Subsidiar</button>
+                    <button class="btn" id="budget-tax">Taxar</button>
+                </div>
+                <div id="budget-status" style="font-size:12px;color:var(--muted);margin-top:8px;">—</div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">📜</span>Testamento</h3>
+                <div style="display:flex;gap:8px;margin-bottom:12px;">
+                    <button class="btn primary" id="will-write">Escribir</button>
+                    <button class="btn" id="will-load">Ver</button>
+                </div>
+                <div id="will-content" class="log" style="max-height:200px;overflow-y:auto;">—</div>
+            </div>
+
+            <div class="card">
+                <h3><span class="icon">💬</span>Simular mensaje de par</h3>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                    <input id="peer-from" placeholder="from (peer id)" value="peer_test_001"
+                        style="background:rgba(10,14,26,0.8);border:1px solid var(--line);color:#eaf0ff;padding:8px;border-radius:8px; outline:none;">
+                    <input id="peer-content" placeholder="contenido" value="Hola, soy otro cerebro."
+                        style="background:rgba(10,14,26,0.8);border:1px solid var(--line);color:#eaf0ff;padding:8px;border-radius:8px; outline:none;">
+                    <select id="peer-type"
+                        style="background:rgba(10,14,26,0.8);border:1px solid var(--line);color:#eaf0ff;padding:8px;border-radius:8px; outline:none;">
+                        <option value="hello">hello</option>
+                        <option value="signature">signature</option>
+                        <option value="shared_thought">shared_thought</option>
+                        <option value="question">question</option>
+                        <option value="gift">gift</option>
+                        <option value="farewell">farewell</option>
+                    </select>
+                    <button class="btn primary" id="peer-send">Enviar</button>
+                </div>
+                <div id="peer-status" style="font-size:12px;color:var(--muted);margin-top:8px;">—</div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1; border-color: rgba(255,90,122,0.3);">
+                <h3><span class="icon">⚠️</span>Acciones Peligrosas</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn danger" id="action-reset">🔄 Reiniciar sistema</button>
+                    <button class="btn danger" id="action-emergency">🚨 Parada de emergencia</button>
+                    <button class="btn" id="action-reset-emergency">🔓 Reset emergencia</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- ============================================================
+             PANEL LENGUAJE
+             ============================================================ -->
+        <div class="panel-content" id="panel-lenguaje">
+            <div class="grid">
+
+                <div class="card" style="grid-column: 1 / -1;">
+                    <h3><span class="icon">🧬</span>Estado del lenguaje</h3>
+                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                        <div class="stat"><span class="k">Bridge</span><span class="v" id="lang-bridge">—</span></div>
+                        <div class="stat"><span class="k">Vocabulario</span><span class="v" id="lang-vocab">—</span></div>
+                        <div class="stat"><span class="k">Inyecciones</span><span class="v" id="lang-inj">—</span></div>
+                        <div class="stat"><span class="k">Watcher</span><span class="v" id="lang-watch">—</span></div>
+                        <div class="stat"><span class="k">Offset</span><span class="v" id="lang-offset">—</span></div>
+                        <div class="stat"><span class="k">Líneas</span><span class="v" id="lang-lines">—</span></div>
+                        <div class="stat"><span class="k">SNN</span><span class="v" id="lang-snn">—</span></div>
+                        <div class="stat"><span class="k">Transiciones</span><span class="v" id="lang-trans">—</span></div>
+                        <div class="stat"><span class="k">Top-1</span><span class="v" id="lang-top1">—</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><span class="icon">📚</span>Auto-ingest</h3>
+                    <div class="stat"><span class="k">Estado</span><span class="v" id="lang-ingest-status">—</span></div>
+                    <div class="stat"><span class="k">Bootstrapped</span><span class="v" id="lang-boot">—</span></div>
+                    <div class="stat"><span class="k">Último bootstrap</span><span class="v" id="lang-lastboot">—</span></div>
+                    <div class="stat"><span class="k">Errores</span><span class="v" id="lang-errors">—</span></div>
+                    <div class="row" style="margin-top:12px; flex-wrap:wrap;">
+                        <button class="btn primary" id="lang-btn-bootstrap">Bootstrap</button>
+                        <button class="btn" id="lang-btn-start">Start watcher</button>
+                        <button class="btn" id="lang-btn-stop">Stop watcher</button>
+                        <button class="btn" id="lang-btn-ck">Guardar checkpoint</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><span class="icon">🎓</span>Entrenamiento SNN</h3>
+                    <div class="stat"><span class="k">Estado</span><span class="v" id="lang-train-status">—</span></div>
+                    <div class="stat"><span class="k">Secuencias</span><span class="v" id="lang-train-seq">—</span></div>
+                    <div class="stat"><span class="k">Transiciones</span><span class="v" id="lang-train-trans">—</span></div>
+                    <div class="stat"><span class="k">Top-1</span><span class="v" id="lang-train-top1">—</span></div>
+                    <div class="stat"><span class="k">Top-5</span><span class="v" id="lang-train-top5">—</span></div>
+                    <div class="row" style="margin-top:12px; flex-wrap:wrap;">
+                        <label style="font-size:12px;color:var(--muted);">Limit:
+                            <input id="lang-train-limit" type="number" value="500"
+                                style="width:80px;background:rgba(10,14,26,0.8);border:1px solid var(--line);color:#eaf0ff;padding:6px;border-radius:6px;margin-left:4px;">
+                        </label>
+                        <label style="font-size:12px;color:var(--muted);">Epochs:
+                            <input id="lang-train-epochs" type="number" value="1"
+                                style="width:60px;background:rgba(10,14,26,0.8);border:1px solid var(--line);color:#eaf0ff;padding:6px;border-radius:6px;margin-left:4px;">
+                        </label>
+                        <button class="btn primary" id="lang-btn-train">Entrenar</button>
+                        <button class="btn" id="lang-btn-cancel">Cancelar</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><span class="icon">🔮</span>Predicción</h3>
+                    <div class="row" style="flex-wrap:wrap;">
+                        <input id="lang-predict-word" placeholder="Palabra..."
+                            style="flex:1;min-width:120px;background:rgba(10,14,26,0.8);border:1px solid var(--line);color:#eaf0ff;padding:8px;border-radius:8px;">
+                        <button class="btn primary" id="lang-btn-predict">Predecir</button>
+                    </div>
+                    <div id="lang-predict-result" class="log" style="margin-top:12px;min-height:40px;">—</div>
+                </div>
+
+                <div class="card">
+                    <h3><span class="icon">🧪</span>Evaluación</h3>
+                    <textarea id="lang-eval-text" placeholder="Una línea por secuencia..."
+                        style="width:100%;min-height:100px;background:rgba(10,14,26,0.8);border:1px solid var(--line);color:#eaf0ff;padding:8px;border-radius:8px;font-family:inherit;resize:vertical;"></textarea>
+                    <div class="row" style="margin-top:8px;">
+                        <button class="btn primary" id="lang-btn-evaluate">Evaluar</button>
+                    </div>
+                    <div id="lang-eval-result" style="margin-top:12px;font-size:12px;color:var(--muted);">—</div>
+                </div>
+
+                <div class="card">
+                    <h3><span class="icon">💾</span>Checkpoint</h3>
+                    <div class="stat"><span class="k">Palabras</span><span class="v" id="lang-ck-vocab">—</span></div>
+                    <div class="stat"><span class="k">Tamaño</span><span class="v" id="lang-ck-size">—</span></div>
+                    <div class="stat"><span class="k">Guardado</span><span class="v" id="lang-ck-saved">—</span></div>
+                    <div class="row" style="margin-top:12px;">
+                        <button class="btn primary" id="lang-btn-save-ck">Guardar</button>
+                        <button class="btn" id="lang-btn-load-ck">Cargar</button>
+                    </div>
+                </div>
+
+                <div class="card" style="grid-column: 1 / -1;">
+                    <h3><span class="icon">📋</span>Log de acciones</h3>
+                    <div class="log" id="lang-log" style="max-height:200px;">—</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- CIERRE -->
+    </div>
+</div>
+
+<script type="module" src="/js/cerebro.js"></script>
+<script src="/js/lang-panel.js"></script>
+</body>
+</html>

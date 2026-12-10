@@ -1,0 +1,22 @@
+# caas/monitoring/prometheus.yml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: cerebro-caas
+    env: production
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: cerebro-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['api:5000']
+        labels:
+          service: cerebro-api
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']

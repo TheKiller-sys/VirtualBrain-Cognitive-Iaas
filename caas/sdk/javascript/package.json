@@ -1,0 +1,23 @@
+{
+  "name": "@cerebro/sdk",
+  "version": "0.1.0",
+  "description": "SDK oficial de JavaScript para Cerebro CaaS — infraestructura cognitiva multi-tenant",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": ["src", "README.md"],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["ai", "cognitive", "memory", "llm", "agents", "caas"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cerebro-caas/sdk-js"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

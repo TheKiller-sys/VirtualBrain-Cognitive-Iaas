@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cerebro-sdk"
+version = "0.1.0"
+description = "SDK oficial de Python para Cerebro CaaS — infraestructura cognitiva multi-tenant"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Cerebro CaaS" }]
+keywords = ["ai", "cognitive", "memory", "llm", "agents", "caas"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/cerebro-caas/sdk-python"
+Documentation = "https://docs.cerebro.dev/sdk/python"
+
+[tool.setuptools.packages.find]
+include = ["cerebro*"]

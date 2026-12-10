@@ -1,0 +1,87 @@
+# caas/monitoring/alerts.yml
+groups:
+  - name: cerebro-availability
+    rules:
+      - alert: CerebroApiDown
+        expr: up{job="cerebro-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API de Cerebro CaaS caída"
+          description: "El endpoint /metrics no responde desde hace 2 minutos."
+
+      - alert: CerebroHighErrorRate
+        expr: |
+          sum(rate(cerebro_http_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(cerebro_http_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tasa de errores 5xx > 5%"
+          description: "El {{ $value | humanizePercentage }} de los requests falla."
+
+      - alert: CerebroHighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(cerebro_http_request_duration_seconds_bucket[5m])) by (le)
+          ) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 de latencia > 2s"
+          description: "p95 actual: {{ $value | humanizeDuration }}."
+
+  - name: cerebro-capacity
+    rules:
+      - alert: CerebroQuotaExceededSpike
+        expr: sum(rate(cerebro_quota_exceeded_total[10m])) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Muchos tenants agotando cuota"
+          description: "{{ $value }} rechazos/s por cuota en los últimos 10 min."
+
+      - alert: CerebroRateLimitSpike
+        expr: sum(rate(cerebro_rate_limited_total[10m])) > 5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Rate limit disparando"
+          description: "{{ $value }} rechazos/s por rate limit."
+
+      - alert: CerebroBrainPoolFull
+        expr: cerebro_brain_pool_size >= 10
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pool de cerebros lleno"
+          description: "El pool está en {{ $value }} instancias: evictions constantes."
+
+  - name: cerebro-llm
+    rules:
+      - alert: CerebroLlmFailureRate
+        expr: |
+          sum(rate(cerebro_llm_calls_total{result="error"}[5m]))
+            / clamp_min(sum(rate(cerebro_llm_calls_total[5m])), 0.001) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Falla > 20% de llamadas a LLM"
+          description: "Los providers BYOK están fallando."
+
+  - name: cerebro-backups
+    rules:
+      - alert: CerebroBackupFailed
+        expr: increase(cerebro_backup_runs_total{status="failed"}[25h]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backup falló en las últimas 24h"
+          description: "Revisa los logs del contenedor api."
